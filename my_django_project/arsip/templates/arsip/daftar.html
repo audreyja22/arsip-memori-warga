@@ -1,0 +1,83 @@
+{% extends 'arsip/base.html' %}
+{% block isi %}
+<section class="pembuka">
+  <div>
+    <h1>Foto lama dan cerita kampung, disimpan dengan izin pemiliknya</h1>
+    <p>Setiap arsip diperiksa admin dan hanya tayang kalau orang di dalamnya setuju. Persetujuan itu bisa diubah atau ditarik kapan saja.</p>
+
+  </div>
+  <aside class="panel-izin">
+    <h2>Kamu ada di salah satu arsip?</h2>
+    <p>Masukkan kode izin dari pengunggah untuk mengubah akses, menyamarkan namamu, atau menarik arsipnya.</p>
+    <form method="post" action="{% url 'kode_izin' %}">
+      {% csrf_token %}
+      <input type="text" name="kode" placeholder="Kode izin" aria-label="Kode izin" autocomplete="off" required>
+      <button type="submit">Buka</button>
+    </form>
+  </aside>
+</section>
+
+<form method="get" class="cari" id="form-cari" role="search">
+      <input type="search" name="q" placeholder="Cari judul atau cerita" aria-label="Cari judul atau cerita" value="{{ q }}">
+      <input type="text" name="wilayah" placeholder="Kampung" aria-label="Kampung" value="{{ wilayah }}">
+      <select name="urut" aria-label="Urutkan">
+        {% for nilai, label in pilihan_urut %}
+          <option value="{{ nilai }}" {% if nilai == urut %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Cari</button>
+    </form>
+
+<div class="chips" role="group" aria-label="Jenis arsip">
+  <a class="chip {% if not jenis %}aktif{% endif %}" data-jenis="" href="{% querystring jenis=None halaman=None %}">Semua</a>
+  {% for nilai, label in jenis_pilihan %}
+    <a class="chip {% if nilai == jenis %}aktif{% endif %}" data-jenis="{{ nilai }}" href="{% querystring jenis=nilai halaman=None %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div id="hasil">{% include 'arsip/daftar_hasil.html' %}</div>
+
+<script>
+  (function () {
+    const hasil = document.getElementById('hasil');
+    const form = document.getElementById('form-cari');
+    let timer = null;
+
+    function urlHasil() {
+      const params = new URLSearchParams(new FormData(form));
+      const chip = document.querySelector('.chip.aktif');
+      if (chip && chip.dataset.jenis) params.set('jenis', chip.dataset.jenis);
+      else params.delete('jenis');
+      params.delete('halaman'); // ganti filter selalu kembali ke halaman 1
+      return '?' + params.toString();
+    }
+
+    function muat(url) {
+      hasil.classList.add('sibuk');
+      fetch(url + (url.includes('?') ? '&' : '?') + 'ajax=1')
+        .then(r => r.text())
+        .then(html => {
+          hasil.innerHTML = html;
+          history.replaceState(null, '', url);
+        })
+        .finally(() => hasil.classList.remove('sibuk'));
+    }
+
+    form.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => muat(urlHasil()), 300);
+    });
+    form.addEventListener('submit', e => { e.preventDefault(); clearTimeout(timer); muat(urlHasil()); });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('aktif'));
+        chip.classList.add('aktif');
+        clearTimeout(timer);
+        muat(urlHasil());
+      });
+    });
+  })();
+</script>
+{% endblock %}

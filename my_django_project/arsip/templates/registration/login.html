@@ -1,0 +1,14 @@
+{% extends 'arsip/base.html' %}
+{% block judul %}Masuk - Arsip Memori Warga{% endblock %}
+{% block isi %}
+<div style="max-width:28rem">
+  <h1>Masuk</h1>
+  <form method="post" class="form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form.as_p }}
+    <button type="submit">Masuk</button>
+  </form>
+  <p class="meta">Belum punya akun? <a href="{% url 'registrasi' %}">Daftar di sini</a>.</p>
+</div>
+{% endblock %}

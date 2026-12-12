@@ -1,0 +1,78 @@
+{% extends 'arsip/base.html' %}
+{% block isi %}
+<div style="max-width:44rem">
+<h1>Unggah arsip</h1>
+<p>Arsip yang kamu kirim diperiksa admin dulu sebelum tayang. Ada tiga langkah, dan langkah izin hanya muncul kalau arsipmu memuat orang atau rumah seseorang.</p>
+
+<form method="post" enctype="multipart/form-data" class="form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+
+  <fieldset>
+    <legend>Langkah 1: apa isi arsip ini?</legend>
+    {{ form.kategori_risiko.errors }}
+    <div class="pilihan-wadah">
+      {% for radio in form.kategori_risiko %}
+        <label class="pilihan">
+          {{ radio.tag }}
+          <span class="judul">{{ radio.choice_label }}</span>
+          <span class="ket">
+            {% if radio.data.value == 'publik' %}Jalan, pasar, balai kampung, masjid, jembatan.
+            {% elif radio.data.value == 'properti' %}Rumah, toko, atau kebun milik seseorang, difoto dari luar.
+            {% else %}Foto yang ada wajahnya, cerita lisan, arsip keluarga, atau bagian dalam rumah.{% endif %}
+          </span>
+        </label>
+      {% endfor %}
+    </div>
+    <p class="peringatan" id="petunjuk" hidden></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Langkah 2: ceritakan arsipnya</legend>
+    {{ form.judul.as_field_group }}
+    {{ form.jenis.as_field_group }}
+    {{ form.tahun.as_field_group }}
+    {{ form.wilayah.as_field_group }}
+    {{ form.deskripsi.as_field_group }}
+    {{ form.berkas.as_field_group }}
+    {{ form.tingkat_akses.as_field_group }}
+    {{ form.tanggal_embargo.as_field_group }}
+  </fieldset>
+
+  <fieldset id="blok-izin">
+    <legend>Langkah 3: izin pemilik</legend>
+    <p class="meta">Setelah terkirim, kamu mendapat tautan khusus untuk pemberi izin. Lewat tautan itu mereka bisa memperketat akses, menyamarkan nama, atau menarik arsip kapan saja.</p>
+    {{ form.nama_pemberi.as_field_group }}
+    {{ form.kontak_pemberi.as_field_group }}
+    {{ form.hubungan.as_field_group }}
+    {{ form.bukti.as_field_group }}
+  </fieldset>
+
+  <fieldset>
+    <legend>Pernyataan</legend>
+    {{ form.hak_unggah.as_field_group }}
+  </fieldset>
+
+  <button type="submit">Kirim untuk diperiksa</button>
+</form>
+</div>
+
+<script>
+  const petunjuk = {
+    publik: 'Tidak perlu izin dari siapa pun. Cukup pernyataan di bagian bawah.',
+    properti: 'Kalau kamu bukan pemilik rumahnya, kosongkan bagian izin. Arsip tetap tertutup sampai admin menghubungi pemiliknya.',
+    orang: 'Kamu butuh izin dari orang yang ada di arsip, atau dari keluarganya kalau beliau sudah wafat.'
+  };
+  const blokIzin = document.getElementById('blok-izin');
+  const teks = document.getElementById('petunjuk');
+  function perbarui() {
+    const dipilih = document.querySelector('input[name="kategori_risiko"]:checked');
+    const nilai = dipilih ? dipilih.value : '';
+    blokIzin.style.display = (nilai === 'properti' || nilai === 'orang') ? '' : 'none';
+    teks.textContent = petunjuk[nilai] || '';
+    teks.hidden = !petunjuk[nilai];
+  }
+  document.querySelectorAll('input[name="kategori_risiko"]').forEach(r => r.addEventListener('change', perbarui));
+  perbarui();
+</script>
+{% endblock %}

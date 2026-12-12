@@ -1,0 +1,50 @@
+<p class="jumlah">{{ jumlah }} arsip{% if q or wilayah or jenis %} cocok dengan pencarianmu{% endif %}</p>
+
+<div class="album">
+  {% for a in halaman %}
+    <article class="berkas">
+      <a href="{% url 'detail_arsip' a.pk %}">
+        {% if a.jenis == 'foto' and a.berkas %}
+          <img src="{{ a.berkas.url }}" alt="" loading="lazy">
+          <div class="keterangan">
+        {% else %}
+          <div class="jenis-teks">
+            <p class="kutipan">{% if a.deskripsi %}{{ a.deskripsi|truncatewords:22 }}{% else %}{{ a.get_jenis_display }}{% endif %}</p>
+          </div>
+          <div class="keterangan">
+        {% endif %}
+          <h2>{{ a.judul }}</h2>
+          <p class="meta" style="margin:0"><span>{{ a.wilayah }}</span>{% if a.tahun %}<span>{{ a.tahun }}</span>{% endif %}<span>{{ a.get_jenis_display }}</span></p>
+        </div>
+      </a>
+    </article>
+  {% empty %}
+    <div class="album-kosong">
+      {% if q or wilayah or jenis %}
+        <h2>Tidak ada yang cocok</h2>
+        <p>Coba kata kunci yang lebih pendek, kosongkan kolom kampung, atau pilih "Semua" di atas.</p>
+      {% else %}
+        <h2>Belum ada arsip yang tayang</h2>
+        <p>Arsip pertama akan muncul di sini setelah diperiksa admin. Punya foto atau cerita kampung? <a href="{% url 'unggah_arsip' %}">Unggah arsip</a>.</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+{% if halaman.has_other_pages %}
+  <nav class="halaman" aria-label="Halaman">
+    {% if halaman.has_previous %}
+      <a href="{% querystring halaman=halaman.previous_page_number %}">Sebelumnya</a>
+    {% endif %}
+    {% for num in halaman.paginator.page_range %}
+      {% if num == halaman.number %}
+        <span class="sekarang" aria-current="page">{{ num }}</span>
+      {% elif num <= 3 or num > halaman.paginator.num_pages|add:-2 %}
+        <a href="{% querystring halaman=num %}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if halaman.has_next %}
+      <a href="{% querystring halaman=halaman.next_page_number %}">Selanjutnya</a>
+    {% endif %}
+  </nav>
+{% endif %}

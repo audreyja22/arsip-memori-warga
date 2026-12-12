@@ -1,0 +1,25 @@
+{% extends 'arsip/base.html' %}
+{% block judul %}Prinsip - Arsip Memori Warga{% endblock %}
+{% block isi %}
+<div class="isi-teks">
+  <h1>Prinsip kami</h1>
+  <p>Arsip ini berisi wajah, nama, dan rumah orang sungguhan. Karena itu aturannya dibuat berpihak pada orang yang ada di dalam arsip.</p>
+
+  <h2 style="margin-top:2rem">Izin dulu, tayang kemudian</h2>
+  <p>Arsip yang memuat orang atau rumah seseorang tidak akan tayang sebelum pemilik atau narasumbernya memberi izin dan admin mengonfirmasinya. Kalau izin belum ada, arsip tetap tertutup.</p>
+
+  <h2 style="margin-top:2rem">Izin boleh berubah</h2>
+  <p>Orang yang memberi izin tetap memegang kendali setelah arsipnya tayang. Mereka bisa memperketat siapa yang boleh melihat, menyamarkan nama jadi inisial atau tanpa nama, meminta wajah disamarkan, atau menarik arsipnya. Tidak perlu akun, dan tidak perlu alasan.</p>
+
+  <h2 style="margin-top:2rem">Cara mengubah atau menarik izin</h2>
+  <ol class="langkah">
+    <li>Minta tautan kelola izin ke orang yang mengunggah arsipnya. Tautan itu ada di halaman "Arsip saya" miliknya.</li>
+    <li>Buka tautannya, atau masukkan kodenya di halaman <a href="{% url 'kode_izin' %}">Kelola izin</a>.</li>
+    <li>Pilih yang ingin diubah: akses, cara nama ditulis, penyamaran, atau penarikan arsip.</li>
+    <li>Perubahan akses, nama, dan penarikan langsung berlaku. Penyamaran wajah dikerjakan admin, dan arsip disembunyikan selama menunggu.</li>
+  </ol>
+
+  <h2 style="margin-top:2rem">Kalau tidak bisa menghubungi pengunggah</h2>
+  <p>Buka arsip yang bersangkutan dan ajukan keberatan di bagian bawah halamannya. Admin akan meninjau dan bisa menutup arsipnya.</p>
+</div>
+{% endblock %}

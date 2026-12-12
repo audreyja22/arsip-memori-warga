@@ -1,0 +1,71 @@
+{% extends 'arsip/base.html' %}
+{% block judul %}Arsip saya - Arsip Memori Warga{% endblock %}
+{% block isi %}
+<h1>Arsip saya</h1>
+<p style="max-width:40rem">Pantau status arsip yang kamu kirim, dan kirim tautan kelola izin ke orang yang ada di dalamnya.</p>
+
+<div class="ringkasan">
+  <span>{{ daftar|length }} arsip terkirim</span>
+  <span class="lencana-status st-tayang">{{ jumlah_tayang }} tayang</span>
+  <span class="lencana-status st-menunggu">{{ jumlah_proses }} menunggu review</span>
+</div>
+
+{% for a in daftar %}
+  <div class="kartu">
+    <h2>
+      {% if a.status == a.Status.TAYANG %}<a href="{% url 'detail_arsip' a.pk %}">{{ a.judul }}</a>{% else %}{{ a.judul }}{% endif %}
+      <span class="lencana-status st-{{ a.status }}">{{ a.get_status_display }}</span>
+    </h2>
+    <p class="meta">
+      <span>{{ a.get_jenis_display }}</span><span>{{ a.wilayah }}</span>{% if a.tahun %}<span>{{ a.tahun }}</span>{% endif %}<span>Akses: {{ a.get_tingkat_akses_display }}</span><span>Dikirim {{ a.dibuat|date:"j N Y" }}</span>
+    </p>
+    {% if a.status == a.Status.MENUNGGU %}
+      <p class="meta">Sedang diperiksa admin. Kalau disetujui, arsip langsung tayang.</p>
+    {% elif a.status == a.Status.DITOLAK %}
+      <p class="meta">Arsip ini ditolak admin. Hubungi admin kalau ingin tahu alasannya.</p>
+    {% elif a.status == a.Status.DITUTUP %}
+      <p class="meta">Arsip ini ditutup, biasanya karena ada keberatan, izinnya ditarik, atau kamu menariknya sendiri.</p>
+    {% endif %}
+
+    {% for p in a.persetujuan.all %}
+      <div class="baris-izin">
+        <b>Izin dari {{ p.nama_pemberi }}</b>
+        <span class="lencana-status st-{{ p.status }}">{{ p.get_status_display }}</span>
+        <div class="aksi-baris">
+          <input type="text" class="tautan-salin" value="{{ p.tautan }}" readonly aria-label="Tautan kelola izin {{ p.nama_pemberi }}" onfocus="this.select()">
+          <button type="button" class="tombol tombol-kedua tombol-kecil" data-salin="{{ p.tautan }}">Salin tautan</button>
+          <a class="tombol tombol-kedua tombol-kecil" href="{{ p.wa }}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
+        </div>
+      </div>
+    {% empty %}
+      {% if a.kategori_risiko != 'publik' %}
+        <p class="meta">Belum ada data izin. Arsip ini tidak bisa tayang sampai pemilik atau narasumbernya memberi izin.</p>
+      {% endif %}
+    {% endfor %}
+
+    {% if a.status == a.Status.TAYANG or a.status == a.Status.MENUNGGU %}
+      <form method="post" action="{% url 'tarik_arsip_saya' a.pk %}" class="aksi-baris" onsubmit="return confirm('Tarik arsip ini dari website?')">
+        {% csrf_token %}
+        <button type="submit" class="tombol tombol-kedua tombol-kecil">Tarik arsip ini</button>
+      </form>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="kartu">
+    <h2>Belum ada arsip</h2>
+    <p>Foto lama, cerita orang tua, atau surat keluarga bisa jadi arsip pertamamu. <a href="{% url 'unggah_arsip' %}">Unggah arsip</a>.</p>
+  </div>
+{% endfor %}
+
+<script>
+  document.querySelectorAll('[data-salin]').forEach(tombol => {
+    tombol.addEventListener('click', () => {
+      navigator.clipboard.writeText(tombol.dataset.salin).then(() => {
+        const awal = tombol.textContent;
+        tombol.textContent = 'Tersalin';
+        setTimeout(() => { tombol.textContent = awal; }, 1800);
+      });
+    });
+  });
+</script>
+{% endblock %}

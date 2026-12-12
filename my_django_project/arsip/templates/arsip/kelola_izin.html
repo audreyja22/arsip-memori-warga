@@ -1,0 +1,110 @@
+{% extends 'arsip/base.html' %}
+{% block judul %}Kelola izin: {{ arsip.judul }}{% endblock %}
+{% block isi %}
+<h1>Izin untuk "{{ arsip.judul }}"</h1>
+<p style="max-width:42rem">Halo {{ p.nama_pemberi }}. Dari halaman ini kamu bisa mengatur bagaimana arsip ini tampil, atau menariknya dari website. Perubahan langsung berlaku, kecuali penyamaran wajah yang perlu dikerjakan admin.</p>
+
+<div class="ringkasan">
+  <span>Izin: <span class="lencana-status st-{{ p.status }}">{{ p.get_status_display }}</span></span>
+  <span>Dilihat oleh: <b>{{ arsip.get_tingkat_akses_display }}</b></span>
+  <span>Namamu tampil sebagai: <b>{{ p.nama_untuk }}</b></span>
+</div>
+
+{% if menunggu_samar %}
+  <p class="peringatan"><b>Arsip sedang disembunyikan.</b> Permintaan penyamaranmu sedang dikerjakan admin. Arsip tayang lagi setelah versi yang sudah disamarkan siap.</p>
+{% endif %}
+
+<div class="kelola">
+  <aside class="pratinjau" aria-label="Arsip yang dimaksud">
+    {% if tampil_foto %}<img src="{{ arsip.berkas.url }}" alt="">{% endif %}
+    <div class="teks">
+      <b>{{ arsip.judul }}</b>
+      <p class="meta" style="margin:0">{{ arsip.get_jenis_display }}, {{ arsip.wilayah }}{% if arsip.tahun %}, {{ arsip.tahun }}{% endif %}</p>
+      <span class="lencana-status st-{{ arsip.status }}" style="margin-top:.4rem">{{ arsip.get_status_display }}</span>
+    </div>
+  </aside>
+
+  <div>
+  {% if dicabut %}
+    <div class="pengaturan bahaya">
+      <h2>Izin ini sudah ditarik</h2>
+      <p>Arsip tidak lagi tampil di website. Kalau kamu berubah pikiran, minta pengunggah mengirim arsipnya lagi dengan izin baru.</p>
+    </div>
+  {% else %}
+    <form method="post" class="pengaturan form">
+      {% csrf_token %}<input type="hidden" name="aksi" value="akses">
+      <h2>Siapa yang boleh melihat?</h2>
+      <p class="meta">Dari sini akses hanya bisa diperketat. Untuk membukanya lagi, minta pengunggah mengubahnya.</p>
+      <div class="pilihan-wadah">
+        {% for nilai, label, boleh in pilihan_akses %}
+          <label class="pilihan">
+            <input type="radio" name="tingkat_akses" value="{{ nilai }}" {% if nilai == arsip.tingkat_akses %}checked{% endif %} {% if not boleh %}disabled{% endif %}>
+            <span class="judul">{{ label }}</span>
+            <span class="ket">{% if nilai == 'publik' %}Siapa pun yang membuka website.{% elif nilai == 'komunitas' %}Hanya orang yang sudah punya akun dan masuk.{% else %}Tidak tampil di website. Hanya admin yang menyimpan.{% endif %}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <button type="submit">Simpan akses</button>
+    </form>
+
+    <form method="post" class="pengaturan form">
+      {% csrf_token %}<input type="hidden" name="aksi" value="nama">
+      <h2>Bagaimana namamu ditulis?</h2>
+      <div class="pilihan-wadah">
+        {% for nilai, label, contoh in pilihan_nama %}
+          <label class="pilihan">
+            <input type="radio" name="nama_tampil" value="{{ nilai }}" {% if nilai == p.nama_tampil %}checked{% endif %}>
+            <span class="judul">{{ label }}</span>
+            <span class="ket">Tampil sebagai: {{ contoh }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <button type="submit">Simpan cara penulisan nama</button>
+    </form>
+
+    <form method="post" class="pengaturan form">
+      {% csrf_token %}<input type="hidden" name="aksi" value="wajah">
+      <h2>Samarkan wajah atau bagian lain</h2>
+      <p class="meta">Kalau ada wajah, plat nomor, atau bagian rumah yang tidak ingin terlihat, jelaskan di sini. Arsip disembunyikan sampai admin mengganti dengan versi yang sudah disamarkan.</p>
+      <div>
+        <label for="rincian-wajah">Bagian mana yang perlu disamarkan?</label>
+        <textarea id="rincian-wajah" name="rincian" rows="3" required placeholder="Contoh: wajah anak di sebelah kiri, plat motor, nomor rumah"></textarea>
+      </div>
+      <button type="submit">Kirim permintaan penyamaran</button>
+    </form>
+
+    <details class="pengaturan bahaya" style="margin-top:0">
+      <summary>Tarik arsip dari website</summary>
+      <form method="post" class="form">
+        {% csrf_token %}<input type="hidden" name="aksi" value="tarik">
+        <p>Arsip langsung hilang dari website dan izinmu berstatus dicabut. Tindakan ini tidak bisa dibatalkan dari halaman ini.</p>
+        <div>
+          <label for="alasan">Alasan (boleh dikosongkan)</label>
+          <textarea id="alasan" name="rincian" rows="2"></textarea>
+        </div>
+        <div><label style="font-weight:400"><input type="checkbox" name="hapus_berkas" value="1">Hapus juga berkas aslinya dari server. Admin akan memprosesnya setelah ini.</label></div>
+        <div><label><input type="checkbox" name="paham" value="1" required>Saya paham arsip akan langsung hilang dari website.</label></div>
+        <button type="submit" class="tombol-bahaya">Tarik izin dan tutup arsip</button>
+      </form>
+    </details>
+  {% endif %}
+
+  <section class="bagian" style="margin-top:2rem">
+    <h2>Riwayat</h2>
+    {% if riwayat %}
+      <ul class="riwayat">
+        {% for r in riwayat %}
+          <li>
+            <span class="redup">{{ r.tanggal|date:"j N Y, H:i" }}</span>
+            <span><b>{{ r.get_jenis_display }}</b>{% if r.rincian %}<br><span class="redup">{{ r.rincian }}</span>{% endif %}</span>
+            <span class="lencana-status st-{{ r.status }}">{{ r.get_status_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="redup">Belum ada perubahan. Semua pengaturan masih seperti saat arsip diunggah.</p>
+    {% endif %}
+  </section>
+  </div>
+</div>
+{% endblock %}

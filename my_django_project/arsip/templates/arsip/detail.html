@@ -1,0 +1,89 @@
+{% extends 'arsip/base.html' %}
+{% block judul %}{{ arsip.judul }} - Arsip Memori Warga{% endblock %}
+{% block isi %}
+<a class="kembali" href="{% url 'daftar_arsip' %}">&lsaquo; Semua arsip</a>
+
+<div class="detail">
+  <div>
+    <h1>{{ arsip.judul }}</h1>
+    <div class="media">
+      {% if arsip.berkas %}
+        {% if tampilan_berkas == 'foto' %}
+          <img src="{{ arsip.berkas.url }}" alt="{{ arsip.judul }}" id="foto-detail" title="Klik untuk layar penuh">
+        {% elif tampilan_berkas == 'pdf' %}
+          <object data="{{ arsip.berkas.url }}" type="application/pdf" style="width:100%;height:70vh;border:1px solid var(--garis)">
+            <p>Peramban kamu tidak bisa menampilkan PDF. <a href="{{ arsip.berkas.url }}">Unduh berkas</a></p>
+          </object>
+        {% elif tampilan_berkas == 'audio' %}
+          <audio controls src="{{ arsip.berkas.url }}" style="width:100%"></audio>
+          <p class="meta"><a href="{{ arsip.berkas.url }}">Unduh rekaman</a></p>
+        {% else %}
+          <p><a class="tombol tombol-kedua" href="{{ arsip.berkas.url }}">Unduh berkas</a></p>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% if arsip.deskripsi %}<div class="isi-teks" style="margin-top:1.25rem">{{ arsip.deskripsi|linebreaks }}</div>{% endif %}
+  </div>
+
+  <aside class="samping" aria-label="Keterangan arsip">
+    <h2>Tentang arsip ini</h2>
+    <dl class="data">
+      <dt>Jenis</dt><dd>{{ arsip.get_jenis_display }}</dd>
+      <dt>Kampung</dt><dd>{{ arsip.wilayah }}</dd>
+      {% if arsip.tahun %}<dt>Tahun</dt><dd>{{ arsip.tahun }}</dd>{% endif %}
+      <dt>Dilihat oleh</dt><dd>{{ arsip.get_tingkat_akses_display }}</dd>
+    </dl>
+    {% if pemberi_izin %}
+      <div class="kotak-izin">
+        <p><b>Tayang atas izin</b><br>
+          {% for p in pemberi_izin %}{{ p.nama_untuk }} ({{ p.get_hubungan_display }}){% if not forloop.last %}<br>{% endif %}{% endfor %}
+        </p>
+        <p class="meta" style="margin:0">Izin ini bisa diubah atau ditarik kapan saja lewat <a href="{% url 'kode_izin' %}">Kelola izin</a>.</p>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+
+<section class="bagian">
+  <h2>Ingatan warga</h2>
+  {% for k in komentar_list %}
+    <div class="komentar">
+      <div class="kepala"><b>{{ k.nama }}</b><span>{{ k.waktu|date:"j N Y, H:i" }}</span></div>
+      <p>{{ k.isi|linebreaksbr }}</p>
+    </div>
+  {% empty %}
+    <p class="redup">Belum ada yang bercerita tentang arsip ini.</p>
+  {% endfor %}
+
+  <details {% if not komentar_list %}open{% endif %}>
+    <summary>Tambah ingatanmu</summary>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form_komentar.non_field_errors }}
+      {{ form_komentar.nama.as_field_group }}
+      {{ form_komentar.isi.as_field_group }}
+      <button type="submit">Kirim ingatan</button>
+    </form>
+  </details>
+
+  <details>
+    <summary>Ada keberatan dengan arsip ini?</summary>
+    <p class="meta">Kalau kamu atau keluargamu ada di arsip ini dan tidak setuju, ajukan keberatan. Admin akan meninjau dan bisa menutup arsipnya. Kalau kamu punya kode izin, <a href="{% url 'kode_izin' %}">kelola izin sendiri</a> tanpa menunggu admin.</p>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" name="ajukan-keberatan" value="1">Kirim keberatan</button>
+    </form>
+  </details>
+</section>
+
+<script>
+  const foto = document.getElementById('foto-detail');
+  if (foto) {
+    foto.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else foto.requestFullscreen();
+    });
+  }
+</script>
+{% endblock %}

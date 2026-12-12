@@ -1,0 +1,18 @@
+{% extends 'arsip/base.html' %}
+{% block judul %}Kelola izin - Arsip Memori Warga{% endblock %}
+{% block isi %}
+<div style="max-width:36rem">
+  <h1>Kelola izin arsip</h1>
+  <p>Kalau foto, cerita, atau rumahmu ada di Arsip Memori Warga, kamu yang menentukan bagaimana arsip itu tampil. Kamu bisa mengubah siapa yang boleh melihat, menyamarkan namamu, atau menarik arsipnya sepenuhnya, tanpa perlu akun.</p>
+  <form method="post" class="form">
+    {% csrf_token %}
+    <div>
+      <label for="kode">Kode izin</label>
+      <input type="text" id="kode" name="kode" autocomplete="off" required placeholder="contoh: k7m2x9qa4wpz">
+      <p class="helptext">Kodenya ada di tautan yang dikirim pengunggah lewat WhatsApp atau pesan lain. Cukup tempel kodenya, atau buka langsung tautannya.</p>
+    </div>
+    <button type="submit">Buka halaman izin</button>
+  </form>
+  <p class="meta" style="margin-top:1.5rem">Belum menerima kode? Minta pengunggah membuka "Arsip saya" untuk mengirim tautannya. Kalau pengunggahnya tidak bisa dihubungi, ajukan keberatan di halaman arsip yang bersangkutan.</p>
+</div>
+{% endblock %}

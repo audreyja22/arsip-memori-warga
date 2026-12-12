@@ -1,0 +1,18 @@
+{% extends 'arsip/base.html' %}
+{% block isi %}
+<div style="max-width:28rem">
+<h1>Daftar akun</h1>
+<p>Buat akun untuk bisa mengunggah arsip dan memantau statusnya.</p>
+
+<form method="post" class="form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {{ form.username.as_field_group }}
+  {{ form.first_name.as_field_group }}
+  {{ form.password1.as_field_group }}
+  {{ form.password2.as_field_group }}
+  <button type="submit">Buat akun</button>
+</form>
+<p class="meta">Sudah punya akun? <a href="{% url 'login' %}">Masuk di sini</a>.</p>
+</div>
+{% endblock %}
